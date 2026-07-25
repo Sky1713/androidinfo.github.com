@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android — Every Feature, Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D12;
+    --surface:#14171F;
+    --surface2:#1B1F29;
+    --line:#262B36;
+    --green:#3DDC84;
+    --violet:#8C6BFF;
+    --coral:#FF6F5E;
+    --amber:#FFC24B;
+    --text:#F2F4F3;
+    --muted:#93A0AC;
+    --faint:#5B6572;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Background ambient ---------- */
+  .noise{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; gap:24px;
+    padding:16px 6vw;
+    background:rgba(11,13,18,0.72);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:700; font-size:1.05rem; letter-spacing:-0.02em;
+    flex-shrink:0; margin-right:8px;
+  }
+  .brand .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 14px 2px rgba(61,220,132,0.6);
+  }
+  .navlinks{display:flex; gap:6px; flex-shrink:0;}
+  .navlinks a{
+    color:var(--muted); text-decoration:none; font-size:0.83rem; font-weight:500;
+    padding:8px 14px; border-radius:100px; white-space:nowrap;
+    border:1px solid transparent;
+    transition:color .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .navlinks a:hover, .navlinks a:focus-visible{
+    color:var(--text); border-color:var(--line); background:var(--surface2);
+    outline:none;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; z-index:1;
+    min-height:92vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0 6vw;
+    overflow:hidden;
+  }
+  .blob-field{
+    position:absolute; inset:0; z-index:-1;
+  }
+  .blob{
+    position:absolute;
+    width:46vw; height:46vw; max-width:640px; max-height:640px;
+    top:-8%; right:-12%;
+    background:conic-gradient(from 90deg, var(--green), var(--violet), var(--coral), var(--green));
+    filter:blur(70px);
+    opacity:0.32;
+    animation:morph 14s ease-in-out infinite, drift 22s ease-in-out infinite;
+  }
+  .blob.b2{
+    width:30vw;height:30vw; max-width:420px; max-height:420px;
+    top:auto; bottom:-10%; left:-8%; right:auto;
+    background:conic-gradient(from 200deg, var(--violet), var(--coral), var(--amber), var(--violet));
+    opacity:0.24;
+    animation:morph 11s ease-in-out infinite reverse, drift 18s ease-in-out infinite reverse;
+  }
+  @keyframes morph{
+    0%,100%{border-radius:42% 58% 65% 35% / 45% 40% 60% 55%;}
+    25%{border-radius:65% 35% 45% 55% / 60% 45% 55% 40%;}
+    50%{border-radius:35% 65% 55% 45% / 40% 60% 40% 60%;}
+    75%{border-radius:55% 45% 35% 65% / 55% 35% 65% 45%;}
+  }
+  @keyframes drift{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-4%,4%) scale(1.06);}
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--green); font-size:0.78rem; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase;
+    margin-bottom:22px;
+    opacity:0; animation:riseIn .8s ease forwards; animation-delay:.1s;
+  }
+  .hero h1{
+    font-size:clamp(2.6rem, 7vw, 5.6rem);
+    line-height:0.98; letter-spacing:-0.03em; font-weight:700;
+    max-width:14ch;
+    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.25s;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg, var(--green), var(--violet) 60%, var(--coral));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{
+    margin-top:24px; max-width:52ch;
+    font-size:1.08rem; color:var(--muted); line-height:1.6;
+    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.4s;
+  }
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(22px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .stat-row{
+    display:flex; gap:40px; flex-wrap:wrap;
+    margin-top:52px;
+    opacity:0; animation:riseIn .9s ease forwards; animation-delay:.55s;
+  }
+  .stat{display:flex; flex-direction:column; gap:2px;}
+  .stat .num{font-family:'Space Grotesk',sans-serif; font-size:2.1rem; font-weight:700;}
+  .stat .lbl{font-size:0.78rem; color:var(--faint); letter-spacing:0.03em;}
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:6vw;
+    display:flex; align-items:center; gap:10px;
+    color:var(--faint); font-size:0.75rem; letter-spacing:0.05em;
+  }
+  .scroll-cue .line{
+    width:1px; height:34px; background:linear-gradient(var(--faint), transparent);
+    animation:pulseLine 2s ease-in-out infinite;
+  }
+  @keyframes pulseLine{0%,100%{opacity:0.3;} 50%{opacity:1;}}
+
+  /* ---------- Section shell ---------- */
+  section.cat{
+    position:relative; z-index:1;
+    padding:110px 6vw 40px;
+    max-width:1180px; margin:0 auto;
+    scroll-margin-top:80px;
+  }
+  .cat-head{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+    flex-wrap:wrap;
+    margin-bottom:44px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:28px;
+  }
+  .cat-head-left{display:flex; align-items:center; gap:18px;}
+  .cat-icon{
+    width:52px; height:52px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem; flex-shrink:0;
+    border:1px solid var(--line);
+  }
+  .cat-head h2{font-size:clamp(1.5rem,3vw,2.1rem); font-weight:600; letter-spacing:-0.02em;}
+  .cat-head .sub{color:var(--muted); font-size:0.95rem; margin-top:4px; max-width:56ch;}
+  .cat-count{
+    font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--faint);
+    white-space:nowrap;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+    gap:16px;
+  }
+  .card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px;
+    opacity:0; transform:translateY(28px);
+    transition:transform .45s cubic-bezier(.2,.7,.3,1), box-shadow .35s ease, border-color .35s ease, background .35s ease;
+  }
+  .card.in-view{opacity:1; transform:translateY(0);}
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent, var(--green));
+    box-shadow:0 16px 40px -18px var(--accent-shadow, rgba(61,220,132,0.35));
+    background:var(--surface2);
+  }
+  .card h3{font-size:1.02rem; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;}
+  .card p{font-size:0.88rem; color:var(--muted); line-height:1.55;}
+  .card .tag{
+    display:inline-block; margin-top:14px;
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem;
+    color:var(--accent, var(--green)); letter-spacing:0.03em;
+    padding:3px 9px; border:1px solid var(--line); border-radius:100px;
+  }
+
+  /* accent colors per category via inline style var(--accent) set through data attr in CSS below */
+  #design .card{--accent:#8C6BFF; --accent-shadow:rgba(140,107,255,0.3);}
+  #multitask .card{--accent:#3DDC84; --accent-shadow:rgba(61,220,132,0.3);}
+  #notifications .card{--accent:#FFC24B; --accent-shadow:rgba(255,194,75,0.3);}
+  #ai .card{--accent:#FF6F5E; --accent-shadow:rgba(255,111,94,0.3);}
+  #privacy .card{--accent:#3DDC84; --accent-shadow:rgba(61,220,132,0.3);}
+  #accessibility .card{--accent:#8C6BFF; --accent-shadow:rgba(140,107,255,0.3);}
+  #connectivity .card{--accent:#FFC24B; --accent-shadow:rgba(255,194,75,0.3);}
+  #battery .card{--accent:#FF6F5E; --accent-shadow:rgba(255,111,94,0.3);}
+  #core .card{--accent:#3DDC84; --accent-shadow:rgba(61,220,132,0.3);}
+
+  #design .cat-icon{background:rgba(140,107,255,0.1); color:#8C6BFF;}
+  #multitask .cat-icon{background:rgba(61,220,132,0.1); color:#3DDC84;}
+  #notifications .cat-icon{background:rgba(255,194,75,0.1); color:#FFC24B;}
+  #ai .cat-icon{background:rgba(255,111,94,0.1); color:#FF6F5E;}
+  #privacy .cat-icon{background:rgba(61,220,132,0.1); color:#3DDC84;}
+  #accessibility .cat-icon{background:rgba(140,107,255,0.1); color:#8C6BFF;}
+  #connectivity .cat-icon{background:rgba(255,194,75,0.1); color:#FFC24B;}
+  #battery .cat-icon{background:rgba(255,111,94,0.1); color:#FF6F5E;}
+  #core .cat-icon{background:rgba(61,220,132,0.1); color:#3DDC84;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    position:relative; z-index:1;
+    margin-top:100px;
+    padding:70px 6vw 50px;
+    border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:30px;
+    align-items:center;
+  }
+  footer .fl{max-width:44ch;}
+  footer h3{font-size:1.4rem; margin-bottom:10px;}
+  footer p{color:var(--muted); font-size:0.9rem; line-height:1.6;}
+  footer .src{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--faint);
+    display:flex; flex-direction:column; gap:6px; text-align:right;
+  }
+
+  ::selection{background:var(--green); color:#0B0D12;}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav>
+  <div class="brand"><span class="dot"></span> Android — Feature Atlas</div>
+  <div class="navlinks">
+    <a href="#design">Design</a>
+    <a href="#multitask">Multitasking</a>
+    <a href="#notifications">Notifications</a>
+    <a href="#ai">AI</a>
+    <a href="#privacy">Privacy & Security</a>
+    <a href="#accessibility">Accessibility</a>
+    <a href="#connectivity">Connectivity</a>
+    <a href="#battery">Battery</a>
+    <a href="#core">Core System</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="blob-field">
+    <div class="blob"></div>
+    <div class="blob b2"></div>
+  </div>
+  <div class="eyebrow">● Android 16 · Material 3 Expressive</div>
+  <h1>Every corner of <span class="grad">Android</span>, in one scroll.</h1>
+  <p>From the shapes on your lock screen to the AI reading your screen for you — this is a field guide to what your phone can actually do, organized so it's actually easy to explore.</p>
+  <div class="stat-row">
+    <div class="stat"><span class="num">9</span><span class="lbl">CATEGORIES</span></div>
+    <div class="stat"><span class="num">50+</span><span class="lbl">FEATURES</span></div>
+    <div class="stat"><span class="num">16</span><span class="lbl">CURRENT VERSION</span></div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>SCROLL</div>
+</section>
+
+<!-- DESIGN -->
+<section class="cat" id="design">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◆</div>
+      <div>
+        <h2>Design & Personalization</h2>
+        <div class="sub">Material 3 Expressive brought motion, shape, and color to nearly every pixel.</div>
+      </div>
+    </div>
+    <div class="cat-count">01 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Material 3 Expressive</h3><p>A system-wide redesign with bouncier animations, richer color, and refined typography across Quick Settings, notifications, and stock apps.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>Dynamic Color (Material You)</h3><p>The system extracts colors from your wallpaper and applies them across icons, widgets, and menus for a cohesive palette.</p><span class="tag">System-wide</span></div>
+    <div class="card"><h3>Lock screen shape effects</h3><p>AI detects the subject in your wallpaper photo and animates a shape transition around it, with adjustable color and saturation.</p><span class="tag">Wallpaper</span></div>
+    <div class="card"><h3>Weather-reactive wallpaper</h3><p>Lock screen effects can automatically shift to match real-time local weather conditions.</p><span class="tag">Lock screen</span></div>
+    <div class="card"><h3>Resizable Quick Settings tiles</h3><p>Tiles can be resized to 1×1 or 2×1, fitting more controls per page, with multi-action tiles like Bluetooth offering a tap-to-toggle and tap-to-expand.</p><span class="tag">Quick Settings</span></div>
+    <div class="card"><h3>Themed icons</h3><p>App icons can adopt your wallpaper's color scheme so the whole home screen feels like one palette.</p><span class="tag">Home screen</span></div>
+    <div class="card"><h3>Widgets</h3><p>Live, resizable glanceable panels for calendar, weather, media, and third-party apps directly on the home screen.</p><span class="tag">Home screen</span></div>
+    <div class="card"><h3>Dark theme</h3><p>A system-wide dark palette that apps can hook into automatically, reducing glare and battery draw on OLED screens.</p><span class="tag">Display</span></div>
+  </div>
+</section>
+
+<!-- MULTITASKING -->
+<section class="cat" id="multitask">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">▦</div>
+      <div>
+        <h2>Multitasking & Productivity</h2>
+        <div class="sub">Android is increasingly built for bigger screens — tablets, foldables, and desktop monitors.</div>
+      </div>
+    </div>
+    <div class="cat-count">02 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Desktop windowing</h3><p>Open, group, and freely resize multiple app windows for a desktop-like layout on tablets and large screens.</p><span class="tag">Tablets</span></div>
+    <div class="card"><h3>Connected Displays</h3><p>Plug your phone into an external monitor to get a full desktop-style interface with taskbar and resizable windows.</p><span class="tag">QPR1</span></div>
+    <div class="card"><h3>Split screen / multi-window</h3><p>Run two apps side by side on a single phone screen, dragging the divider to adjust the split.</p><span class="tag">Phone</span></div>
+    <div class="card"><h3>Taskbar overflow</h3><p>Manage many open apps at once and jump straight to the window you need instead of hunting through recents.</p><span class="tag">Desktop mode</span></div>
+    <div class="card"><h3>Custom keyboard shortcuts</h3><p>Navigate and launch apps faster with configurable shortcuts, built for keyboard-and-mouse use on bigger screens.</p><span class="tag">Productivity</span></div>
+    <div class="card"><h3>Linux Terminal app</h3><p>An expanded, official terminal for running a real Linux environment directly on supported Android devices.</p><span class="tag">Developer</span></div>
+    <div class="card"><h3>Predictive back gesture</h3><p>A preview animation shows where a back-swipe will take you before you commit to the gesture.</p><span class="tag">Navigation</span></div>
+  </div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="cat" id="notifications">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◔</div>
+      <div>
+        <h2>Notifications</h2>
+        <div class="sub">A steady stream of updates, made easier to triage and harder to be annoyed by.</div>
+      </div>
+    </div>
+    <div class="cat-count">03 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Live Updates</h3><p>A dedicated notification class for tracking ongoing activity in real time — delivery progress, a rideshare en route, a live score.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>Notification cooldown</h3><p>Automatically lowers the volume of back-to-back notification sounds from the same app so a burst of pings doesn't overwhelm you.</p><span class="tag">Sound</span></div>
+    <div class="card"><h3>Bundled notifications</h3><p>Related alerts from the same app are grouped together in the shade instead of flooding it individually.</p><span class="tag">Shade</span></div>
+    <div class="card"><h3>Notification history</h3><p>A scrollable log of recent notifications, useful for finding one you dismissed by accident.</p><span class="tag">Shade</span></div>
+    <div class="card"><h3>Location-access indicator</h3><p>A status-bar dot appears whenever an app is actively reading your location, added in QPR3.</p><span class="tag">QPR3</span></div>
+    <div class="card"><h3>Priority conversations</h3><p>Marks messaging threads as priority so they surface above other notifications and bypass Do Not Disturb.</p><span class="tag">Messaging</span></div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="cat" id="ai">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">✦</div>
+      <div>
+        <h2>AI & Assistant</h2>
+        <div class="sub">Gemini is steadily replacing Google Assistant as the layer that understands your screen.</div>
+      </div>
+    </div>
+    <div class="cat-count">04 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Gemini system assistant</h3><p>Android's built-in AI assistant for questions, drafting, and multi-step tasks, invoked from anywhere on the device.</p><span class="tag">Assistant</span></div>
+    <div class="card"><h3>Circle to Search</h3><p>Circle, tap, or scribble on anything on screen to search it with Google, without switching apps.</p><span class="tag">Search</span></div>
+    <div class="card"><h3>Screen automation (Computer Use)</h3><p>An in-progress permission letting an AI agent see and act on your screen to complete tasks on your behalf.</p><span class="tag">QPR3 Beta</span></div>
+    <div class="card"><h3>Live Translate & Caption</h3><p>Real-time captions for any audio playing on the device, and live translation for calls and conversations.</p><span class="tag">Accessibility + AI</span></div>
+    <div class="card"><h3>At a Glance</h3><p>A home-screen widget summarizing what matters right now — weather, calendar, travel times — and now optional to remove.</p><span class="tag">Home screen</span></div>
+    <div class="card"><h3>Smart Reply & Magic Compose</h3><p>Context-aware suggested replies and tone-adjusted message drafting inside messaging apps.</p><span class="tag">Messaging</span></div>
+  </div>
+</section>
+
+<!-- PRIVACY & SECURITY -->
+<section class="cat" id="privacy">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◈</div>
+      <div>
+        <h2>Privacy & Security</h2>
+        <div class="sub">Increasingly aggressive defaults against scammers, thieves, and apps that ask for too much.</div>
+      </div>
+    </div>
+    <div class="cat-count">05 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Anti-scam call safeguards</h3><p>Blocks enabling sideloading or accessibility permissions while a phone call is active, closing a common scam-walkthrough tactic.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>Google Play Protect</h3><p>Continuous background scanning of installed apps for malware, even for apps installed outside the Play Store.</p><span class="tag">Security</span></div>
+    <div class="card"><h3>Privacy Dashboard</h3><p>A timeline of exactly which apps accessed your camera, mic, and location, and when.</p><span class="tag">Permissions</span></div>
+    <div class="card"><h3>Auto-reset permissions</h3><p>Automatically revokes permissions from apps you haven't opened in months.</p><span class="tag">Permissions</span></div>
+    <div class="card"><h3>Private Space</h3><p>A separate, PIN-locked area of the phone to hide sensitive apps and their data away from the main profile.</p><span class="tag">Apps</span></div>
+    <div class="card"><h3>Theft detection lock</h3><p>Uses on-device motion sensors to detect a phone being snatched and locks the screen automatically.</p><span class="tag">Theft protection</span></div>
+    <div class="card"><h3>Find My Device</h3><p>Locates, rings, locks, or wipes a lost device remotely, backed by a crowdsourced Bluetooth network.</p><span class="tag">Recovery</span></div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section class="cat" id="accessibility">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◉</div>
+      <div>
+        <h2>Accessibility</h2>
+        <div class="sub">Tools built for vision, hearing, motor, and cognitive differences — useful well beyond that too.</div>
+      </div>
+    </div>
+    <div class="cat-count">06 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Phone as hearing-aid mic</h3><p>Turns the phone's microphone into an input for LE Audio hearing aids, amplifying a speaker's voice with no extra hardware.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>Enhanced hearing device support</h3><p>Deeper native integration for pairing, controlling, and streaming directly to hearing aids.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>TalkBack</h3><p>A full screen reader that describes what's on screen aloud and enables gesture-based navigation without seeing the display.</p><span class="tag">Vision</span></div>
+    <div class="card"><h3>Live Transcribe</h3><p>Turns spoken conversation into real-time text on screen for people who are deaf or hard of hearing.</p><span class="tag">Hearing</span></div>
+    <div class="card"><h3>Select to Speak</h3><p>Tap anything on screen to have it read aloud, useful for reading assistance or low vision.</p><span class="tag">Vision</span></div>
+    <div class="card"><h3>Sound Amplifier</h3><p>Filters, boosts, and fine-tunes ambient sound in real time through headphones.</p><span class="tag">Hearing</span></div>
+    <div class="card"><h3>Switch Access</h3><p>Lets people with limited mobility control the entire device using one or more external switches instead of touch.</p><span class="tag">Motor</span></div>
+  </div>
+</section>
+
+<!-- CONNECTIVITY -->
+<section class="cat" id="connectivity">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◌</div>
+      <div>
+        <h2>Connectivity & Sharing</h2>
+        <div class="sub">How Android talks to other devices, other phones, and the car.</div>
+      </div>
+    </div>
+    <div class="cat-count">07 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Auracast</h3><p>Broadcasts audio over Bluetooth LE to any number of nearby compatible headphones or hearing aids at once — from a gym TV to a lecture hall.</p><span class="tag">Android 16</span></div>
+    <div class="card"><h3>Quick Share</h3><p>Fast, direct file transfer to nearby Android (and select Windows) devices without needing mobile data or Wi-Fi setup.</p><span class="tag">Sharing</span></div>
+    <div class="card"><h3>Android Auto</h3><p>Mirrors a simplified, driving-safe interface for navigation, calls, and media onto a car's built-in display.</p><span class="tag">Car</span></div>
+    <div class="card"><h3>Chromecast built-in</h3><p>Casts video, music, or a full screen mirror to TVs and speakers over Wi-Fi.</p><span class="tag">Media</span></div>
+    <div class="card"><h3>Find My Device network</h3><p>A crowdsourced Bluetooth mesh of nearby Android devices that helps locate offline phones, tags, and headphones.</p><span class="tag">Recovery</span></div>
+    <div class="card"><h3>Wi-Fi & hotspot sharing via QR</h3><p>Share a Wi-Fi network with a scannable code instead of reading a password aloud.</p><span class="tag">Wi-Fi</span></div>
+  </div>
+</section>
+
+<!-- BATTERY -->
+<section class="cat" id="battery">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">◑</div>
+      <div>
+        <h2>Battery & Performance</h2>
+        <div class="sub">Background system work that quietly stretches the day.</div>
+      </div>
+    </div>
+    <div class="cat-count">08 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Adaptive Battery</h3><p>Learns which apps you actually use and restricts background activity for the ones you don't.</p><span class="tag">Machine learning</span></div>
+    <div class="card"><h3>Battery Saver</h3><p>Trims background data, animations, and location checks to extend runtime when charge is low.</p><span class="tag">Power mode</span></div>
+    <div class="card"><h3>Adaptive Brightness</h3><p>Learns your manual brightness adjustments in different lighting and applies them automatically going forward.</p><span class="tag">Display</span></div>
+    <div class="card"><h3>Digital Wellbeing</h3><p>Dashboards for screen time and app usage, plus app timers and a Focus Mode to pause distracting apps.</p><span class="tag">Wellbeing</span></div>
+    <div class="card"><h3>Bedtime Mode</h3><p>Dims the screen to grayscale and silences notifications on a schedule to encourage winding down.</p><span class="tag">Wellbeing</span></div>
+    <div class="card"><h3>Background app restrictions</h3><p>Fine-grained controls to stop specific apps from running or waking the device in the background.</p><span class="tag">System</span></div>
+  </div>
+</section>
+
+<!-- CORE SYSTEM -->
+<section class="cat" id="core">
+  <div class="cat-head">
+    <div class="cat-head-left">
+      <div class="cat-icon">▣</div>
+      <div>
+        <h2>Core System</h2>
+        <div class="sub">The everyday scaffolding that's been part of Android for years.</div>
+      </div>
+    </div>
+    <div class="cat-count">09 / 09</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>App drawer</h3><p>A scrollable, searchable list of every installed app, separate from the curated home screen.</p><span class="tag">Home</span></div>
+    <div class="card"><h3>Google Play Store</h3><p>The default marketplace for apps, games, and digital content, with built-in review and permission summaries.</p><span class="tag">Apps</span></div>
+    <div class="card"><h3>Gesture navigation</h3><p>Swipe-based system navigation that replaces on-screen back, home, and recents buttons.</p><span class="tag">Navigation</span></div>
+    <div class="card"><h3>Split notification & Quick Settings shade</h3><p>Swipe down for notifications, swipe again (or with two fingers) for Quick Settings toggles.</p><span class="tag">Shade</span></div>
+    <div class="card"><h3>Screen recording</h3><p>Built-in capture of on-screen activity and audio, no third-party app required.</p><span class="tag">Utility</span></div>
+    <div class="card"><h3>Emergency SOS</h3><p>A rapid button sequence that can call for help and share your location with emergency contacts.</p><span class="tag">Safety</span></div>
+    <div class="card"><h3>Multiple user profiles</h3><p>Separate logins on the same device, each with its own apps, data, and home screen.</p><span class="tag">Sharing</span></div>
+    <div class="card"><h3>Adaptive apps for large screens</h3><p>A framework pushing developers to make layouts flex properly across phones, foldables, and tablets, mandatory from Android 17.</p><span class="tag">Framework</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">
+    <h3>That's the map, not the territory.</h3>
+    <p>Android changes every quarter — features roll out by device and carrier on different timelines, so what you see may vary by phone.</p>
+  </div>
+  <div class="src">
+    <span>SOURCES</span>
+    <span>android.com/articles/android-16-features</span>
+    <span>androidauthority.com · androidcentral.com</span>
+    <span>9to5google.com · beebom.com</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll-reveal for cards
+  const cards = document.querySelectorAll('.card');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach((entry, i)=>{
+      if(entry.isIntersecting){
+        setTimeout(()=> entry.target.classList.add('in-view'), (i % 8) * 60);
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -60px 0px'});
+  cards.forEach(c => io.observe(c));
+
+  // Active nav link highlight
+  const sections = document.querySelectorAll('section.cat');
+  const links = document.querySelectorAll('.navlinks a');
+  const navIo = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const id = entry.target.getAttribute('id');
+      const link = document.querySelector('.navlinks a[href="#'+id+'"]');
+      if(!link) return;
+      if(entry.isIntersecting){
+        links.forEach(l=>l.style.color='');
+        link.style.color = 'var(--text)';
+      }
+    });
+  }, {threshold:0, rootMargin:'-40% 0px -55% 0px'});
+  sections.forEach(s => navIo.observe(s));
+</script>
+
+</body>
+</html>
